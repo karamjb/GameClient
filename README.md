@@ -65,6 +65,19 @@ We provide support for building the project using Visual Studio 6 (VS6) and Visu
 instructions, check the [Wiki](https://github.com/TheSuperHackers/GeneralsGameCode/wiki/build_guides), which also
 includes guides for building with Docker, CLion, and links to forks supporting additional versions.
 
+### macOS Support (Experimental)
+
+Experimental macOS support is available. See [docs/MACOS_BUILD.md](docs/MACOS_BUILD.md) for build instructions.
+The macOS port uses SDL2 for windowing/input and OpenGL for rendering (replacing DirectX 8).
+
+Quick start for macOS:
+```bash
+brew install cmake sdl2 openal-soft
+./scripts/build_macos.sh
+```
+
+**Note:** The macOS port is a work in progress. Full 3D rendering is not yet implemented.
+
 ### Dependency management
 
 The repository uses a vcpkg manifest (`vcpkg.json`) paired with a lockfile (`vcpkg-lock.json`). When you add or upgrade

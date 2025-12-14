@@ -1,29 +1,63 @@
-add_executable(z_generals WIN32)
-
-# Use a binary name that doesn't conflict with original game.
-if("${CMAKE_SYSTEM}" MATCHES "Windows")
-    set_target_properties(z_generals PROPERTIES OUTPUT_NAME GeneralsOnlineZH)
+# Platform-specific executable type
+if(RTS_PLATFORM_WINDOWS)
+    add_executable(z_generals WIN32)
 else()
-    set_target_properties(z_generals PROPERTIES OUTPUT_NAME GeneralsOnlineZH)
+    add_executable(z_generals)
 endif()
 
-target_link_libraries(z_generals PRIVATE
-    binkstub
-    comctl32
-    core_debug
-    core_profile
-    d3d8
-    d3dx8
-    dinput8
-    dxguid
-    imm32
-    milesstub
-    vfw32
-    winmm
-    z_gameengine
-    z_gameenginedevice
-    zi_always
-)
+# Use a binary name that doesn't conflict with original game.
+set_target_properties(z_generals PROPERTIES OUTPUT_NAME GeneralsOnlineZH)
+
+# Platform-specific libraries
+if(RTS_PLATFORM_WINDOWS)
+    target_link_libraries(z_generals PRIVATE
+        binkstub
+        comctl32
+        core_debug
+        core_profile
+        d3d8
+        d3dx8
+        dinput8
+        dxguid
+        imm32
+        milesstub
+        vfw32
+        winmm
+        z_gameengine
+        z_gameenginedevice
+        zi_always
+    )
+    target_link_options(z_generals PRIVATE "/NODEFAULTLIB:libci.lib")
+else()
+    # macOS and Linux
+    target_link_libraries(z_generals PRIVATE
+        core_debug
+        core_profile
+        z_gameengine
+        z_gameenginedevice
+        zi_always
+        SDL2::SDL2
+        ${OPENGL_LIBRARIES}
+    )
+    
+    if(APPLE)
+        # macOS-specific frameworks
+        find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
+        find_library(IOKIT_FRAMEWORK IOKit REQUIRED)
+        find_library(COREVIDEO_FRAMEWORK CoreVideo REQUIRED)
+        target_link_libraries(z_generals PRIVATE
+            ${COCOA_FRAMEWORK}
+            ${IOKIT_FRAMEWORK}
+            ${COREVIDEO_FRAMEWORK}
+        )
+    else()
+        # Linux-specific libraries
+        target_link_libraries(z_generals PRIVATE
+            pthread
+            dl
+        )
+    endif()
+endif()
 
 # TODO Originally referred to build host and user, replace with git info perhaps?
 file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/GeneratedVersion.h
@@ -45,19 +79,18 @@ file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/BuildVersion.h
 "
 )
 
-target_link_options(z_generals PRIVATE "/NODEFAULTLIB:libci.lib")
-
 target_include_directories(z_generals PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}
 )
 
-target_sources(z_generals PRIVATE
-    WinMain.cpp
-    WinMain.h
-)
-
-if(WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows")
+# Platform-specific source files
+if(RTS_PLATFORM_WINDOWS)
+    target_sources(z_generals PRIVATE
+        WinMain.cpp
+        WinMain.h
+    )
+    
     # VS2005 and later adds default manifest, we need to turn it off to prevent conflict with custom manifest
     if(NOT IS_VS6_BUILD)
         target_link_options(z_generals PRIVATE
@@ -67,5 +100,15 @@ if(WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows")
 
     target_sources(z_generals PRIVATE
         RTS.RC
+    )
+else()
+    # SDL-based entry point for macOS and Linux
+    target_sources(z_generals PRIVATE
+        SDL/SDLMain.cpp
+        SDL/SDLMain.h
+    )
+    
+    target_include_directories(z_generals PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/SDL
     )
 endif()

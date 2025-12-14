@@ -33,16 +33,38 @@ endif()
 # Top level project, doesn't really affect anything.
 project(genzh LANGUAGES C CXX)
 
+# Platform detection - must be before other includes that depend on it
+include(cmake/platform.cmake)
+
 # This file handles extra settings wanted/needed for different compilers.
 include(cmake/compilers.cmake)
 
 include(FetchContent)
 
 # Find/Add build dependencies and stubs shared by all projects
-if((WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows") AND ${CMAKE_SIZEOF_VOID_P} EQUAL 4)
+if(RTS_PLATFORM_WINDOWS AND ${CMAKE_SIZEOF_VOID_P} EQUAL 4)
+    # Windows 32-bit: Use DirectX 8, Miles, Bink
     include(cmake/miles.cmake)
     include(cmake/bink.cmake)
     include(cmake/dx8.cmake)
+elseif(NOT RTS_PLATFORM_WINDOWS)
+    # macOS/Linux: Use SDL2, OpenGL, OpenAL
+    include(cmake/sdl2.cmake)
+    include(cmake/opengl.cmake)
+    
+    # Create stub libraries for Windows-only dependencies
+    add_library(milesstub INTERFACE)
+    add_library(binkstub INTERFACE)
+    add_library(d3d8 INTERFACE)
+    add_library(d3dx8 INTERFACE)
+    add_library(dinput8 INTERFACE)
+    add_library(dxguid INTERFACE)
+    
+    # Additional Windows library stubs (no-ops on Unix)
+    add_library(comctl32 INTERFACE)
+    add_library(imm32 INTERFACE)
+    add_library(vfw32 INTERFACE)
+    add_library(winmm INTERFACE)
 endif()
 
 # Define a dummy stlport target when not on VC6.

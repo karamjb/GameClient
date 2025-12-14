@@ -46,6 +46,9 @@
 #ifndef OutputDebugString
 #define OutputDebugString(str) printf("%s\n", str)
 #endif
+#ifndef OutputDebugStringA
+#define OutputDebugStringA(str) printf("%s\n", str)
+#endif
 
 // _MAX_DRIVE, _MAX_DIR, _MAX_FNAME, _MAX_EXT, _MAX_PATH
 #ifndef _MAX_DRIVE
@@ -64,12 +67,14 @@
 #define _MAX_PATH 260
 #endif
 
+// Include platform compatibility headers
 #include "mem_compat.h"
 #include "string_compat.h"
 #include "tchar_compat.h"
 #include "wchar_compat.h"
 #include "time_compat.h"
 #include "thread_compat.h"
+#include "windows_compat.h"
 
-#endif
+#endif // _WIN32
 

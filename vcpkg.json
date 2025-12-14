@@ -4,5 +4,23 @@
     "dependencies": [
       "zlib",
       "ffmpeg"
-    ]
+    ],
+    "features": {
+      "macos": {
+        "description": "macOS platform support",
+        "dependencies": [
+          "sdl2",
+          "openal-soft",
+          "glew"
+        ]
+      },
+      "linux": {
+        "description": "Linux platform support",
+        "dependencies": [
+          "sdl2",
+          "openal-soft",
+          "glew"
+        ]
+      }
+    }
   }

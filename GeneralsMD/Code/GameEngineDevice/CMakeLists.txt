@@ -1,6 +1,5 @@
-set(GAMEENGINEDEVICE_SRC
-#    Include/MilesAudioDevice/MilesAudioManager.h
-#    Include/VideoDevice/Bink/BinkVideoPlayer.h
+# Common W3D device sources (cross-platform)
+set(GAMEENGINEDEVICE_W3D_SRC
     Include/W3DDevice/Common/W3DConvert.h
     Include/W3DDevice/Common/W3DFunctionLexicon.h
     Include/W3DDevice/Common/W3DModuleFactory.h
@@ -81,15 +80,6 @@ set(GAMEENGINEDEVICE_SRC
     Include/W3DDevice/GameLogic/W3DGameLogic.h
     Include/W3DDevice/GameLogic/W3DGhostObject.h
     Include/W3DDevice/GameLogic/W3DTerrainLogic.h
-#    Include/Win32Device/Common/Win32BIGFile.h
-#    Include/Win32Device/Common/Win32BIGFileSystem.h
-    Include/Win32Device/Common/Win32CDManager.h
-    Include/Win32Device/Common/Win32GameEngine.h
-#    Include/Win32Device/Common/Win32LocalFile.h
-#    Include/Win32Device/Common/Win32LocalFileSystem.h
-    Include/Win32Device/GameClient/Win32DIKeyboard.h
-    Include/Win32Device/GameClient/Win32DIMouse.h
-    Include/Win32Device/GameClient/Win32Mouse.h
 #    Source/MilesAudioDevice/MilesAudioManager.cpp
 #    Source/VideoDevice/Bink/BinkVideoPlayer.cpp
     Source/W3DDevice/Common/System/W3DFunctionLexicon.cpp
@@ -182,33 +172,70 @@ set(GAMEENGINEDEVICE_SRC
     Source/W3DDevice/GameLogic/W3DGameLogic.cpp
     Source/W3DDevice/GameLogic/W3DGhostObject.cpp
     Source/W3DDevice/GameLogic/W3DTerrainLogic.cpp
-#    Source/Win32Device/Common/Win32BIGFile.cpp
-#    Source/Win32Device/Common/Win32BIGFileSystem.cpp
+)
+
+# Windows-specific device sources
+set(GAMEENGINEDEVICE_WIN32_SRC
+    Include/Win32Device/Common/Win32CDManager.h
+    Include/Win32Device/Common/Win32GameEngine.h
+    Include/Win32Device/GameClient/Win32DIKeyboard.h
+    Include/Win32Device/GameClient/Win32DIMouse.h
+    Include/Win32Device/GameClient/Win32Mouse.h
     Source/Win32Device/Common/Win32CDManager.cpp
     Source/Win32Device/Common/Win32GameEngine.cpp
-#    Source/Win32Device/Common/Win32LocalFile.cpp
-#    Source/Win32Device/Common/Win32LocalFileSystem.cpp
     Source/Win32Device/Common/Win32OSDisplay.cpp
     Source/Win32Device/GameClient/Win32DIKeyboard.cpp
-    #Source/Win32Device/GameClient/Win32DIMouse.cpp
     Source/Win32Device/GameClient/Win32Mouse.cpp
+)
+
+# SDL-based device sources (macOS and Linux)
+set(GAMEENGINEDEVICE_SDL_SRC
+    Include/SDLDevice/Common/SDLGameEngine.h
+    Include/SDLDevice/Common/SDLLocalFileSystem.h
+    Include/SDLDevice/Common/SDLBIGFileSystem.h
+    Include/SDLDevice/Common/SDLAudioManager.h
+    Source/SDLDevice/Common/SDLGameEngine.cpp
+    Source/SDLDevice/Common/SDLLocalFileSystem.cpp
+    Source/SDLDevice/Common/SDLBIGFileSystem.cpp
+    Source/SDLDevice/Common/SDLAudioManager.cpp
 )
 
 add_library(z_gameenginedevice STATIC)
 
-target_sources(z_gameenginedevice PRIVATE ${GAMEENGINEDEVICE_SRC})
+# Add common W3D sources
+target_sources(z_gameenginedevice PRIVATE ${GAMEENGINEDEVICE_W3D_SRC})
+
+# Add platform-specific sources
+if(RTS_PLATFORM_WINDOWS)
+    target_sources(z_gameenginedevice PRIVATE ${GAMEENGINEDEVICE_WIN32_SRC})
+else()
+    target_sources(z_gameenginedevice PRIVATE ${GAMEENGINEDEVICE_SDL_SRC})
+endif()
 
 target_include_directories(z_gameenginedevice PUBLIC
     Include
 )
 
-target_precompile_headers(z_gameenginedevice PRIVATE
-    [["Common/STLTypedefs.h"]]
-    [["Common/SubsystemInterface.h"]]
-    [["INI.h"]]
-    [["WWCommon.h"]]
-    <windows.h>
-)
+# Platform-specific precompiled headers
+if(RTS_PLATFORM_WINDOWS)
+    target_precompile_headers(z_gameenginedevice PRIVATE
+        [["Common/STLTypedefs.h"]]
+        [["Common/SubsystemInterface.h"]]
+        [["INI.h"]]
+        [["WWCommon.h"]]
+        <windows.h>
+    )
+else()
+    target_precompile_headers(z_gameenginedevice PRIVATE
+        [["Common/STLTypedefs.h"]]
+        [["Common/SubsystemInterface.h"]]
+        [["INI.h"]]
+        [["WWCommon.h"]]
+    )
+    
+    # Link SDL2 for non-Windows platforms
+    target_link_libraries(z_gameenginedevice PUBLIC SDL2::SDL2)
+endif()
 
 target_link_libraries(z_gameenginedevice PRIVATE
     corei_gameenginedevice_private

@@ -159,6 +159,15 @@
             "inherits": "default-vcpkg",
             "hidden": false,
             "displayName": "Unix 32bit VCPKG Release"
+        },
+        {
+            "name": "macos",
+            "inherits": "default-vcpkg",
+            "hidden": false,
+            "displayName": "macOS (AppleClang) VCPKG Release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
         }
     ],
     "buildPresets": [
@@ -239,6 +248,13 @@
             "configurePreset": "unix",
             "displayName": "Build Unix 32bit VCPKG Release",
             "description": "Build Unix 32bit VCPKG Release",
+            "configuration": "Release"
+        },
+        {
+            "name": "macos",
+            "configurePreset": "macos",
+            "displayName": "Build macOS VCPKG Release",
+            "description": "Build macOS VCPKG Release",
             "configuration": "Release"
         }
     ],
@@ -396,6 +412,19 @@
                 {
                     "type": "build",
                     "name": "unix"
+                }
+            ]
+        },
+        {
+            "name": "macos",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "macos"
+                },
+                {
+                    "type": "build",
+                    "name": "macos"
                 }
             ]
         }

@@ -45,6 +45,20 @@ if((WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows") AND ${CMAKE_SIZEOF_VOID_P} EQU
     include(cmake/dx8.cmake)
 endif()
 
+# Non-Windows builds: create lightweight stub targets for Windows import libs so CMake can
+# configure shared libraries/tools while platform backends are being ported.
+if(NOT (WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows"))
+    foreach(_stubTarget IN ITEMS
+        comctl32 imm32 vfw32 winmm
+        d3d8 d3dx8 dinput8 dxguid
+        d3d8lib binkstub milesstub
+    )
+        if(NOT TARGET ${_stubTarget})
+            add_library(${_stubTarget} INTERFACE)
+        endif()
+    endforeach()
+endif()
+
 # Define a dummy stlport target when not on VC6.
 if (IS_VS6_BUILD)
     include(cmake/stlport.cmake)

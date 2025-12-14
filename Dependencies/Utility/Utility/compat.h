@@ -68,6 +68,7 @@
 #include "string_compat.h"
 #include "tchar_compat.h"
 #include "wchar_compat.h"
+#include "win32_types_compat.h"
 #include "time_compat.h"
 #include "thread_compat.h"
 

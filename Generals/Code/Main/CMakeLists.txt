@@ -1,3 +1,8 @@
+if(NOT (WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows"))
+    message(STATUS "Skipping Generals game executable on non-Windows (Win32/DX8 backend not ported yet).")
+    return()
+endif()
+
 add_executable(g_generals WIN32)
 
 # Use a binary name that doesn't conflict with original game.

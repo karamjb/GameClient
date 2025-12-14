@@ -1,3 +1,11 @@
+if(NOT (WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows"))
+    # Profiling implementation is currently Win32-specific.
+    # Provide a stub target so non-Windows builds can still configure and link.
+    add_library(core_profile INTERFACE)
+    target_include_directories(core_profile INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+    return()
+endif()
+
 set(PROFILE_SRC
     "internal_cmd.h"
     "internal_funclevel.h"

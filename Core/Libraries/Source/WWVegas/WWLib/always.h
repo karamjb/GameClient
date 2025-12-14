@@ -81,10 +81,16 @@
 	#define _OPERATOR_NEW_DEFINED_
 
 	extern void * __cdecl operator new		(size_t size);
-	extern void __cdecl operator delete		(void *p);
+	#if defined(_MSC_VER) && _MSC_VER < 1300
+		#define WW_ALWAYS_DELETE_NOEXCEPT
+	#else
+		#define WW_ALWAYS_DELETE_NOEXCEPT noexcept
+	#endif
+
+	extern void __cdecl operator delete		(void *p) WW_ALWAYS_DELETE_NOEXCEPT;
 
 	extern void * __cdecl operator new[]	(size_t size);
-	extern void __cdecl operator delete[]	(void *p);
+	extern void __cdecl operator delete[]	(void *p) WW_ALWAYS_DELETE_NOEXCEPT;
 
 	// additional overloads to account for VC/MFC funky versions
 	extern void* __cdecl operator new			(size_t nSize, const char *, int);

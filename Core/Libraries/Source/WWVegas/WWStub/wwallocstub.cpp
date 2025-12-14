@@ -32,12 +32,12 @@ void *operator new[](size_t size)
 	return malloc(size);
 }
 
-void operator delete(void *p)
+void operator delete(void *p) noexcept
 {
 	free(p);
 }
 
-void operator delete[](void *p)
+void operator delete[](void *p) noexcept
 {
 	free(p);
 }
@@ -47,7 +47,7 @@ void* operator new(size_t size, const char * fname, int)
 	return malloc(size);
 }
 
-void operator delete(void * p, const char *, int)
+void operator delete(void * p, const char *, int) noexcept
 {
 	free(p);
 }
@@ -57,7 +57,7 @@ void* operator new[](size_t size, const char * fname, int)
 	return malloc(size);
 }
 
-void operator delete[](void * p, const char *, int)
+void operator delete[](void * p, const char *, int) noexcept
 {
 	free(p);
 }

@@ -194,6 +194,20 @@ set(GAMEENGINEDEVICE_SRC
     Source/Win32Device/GameClient/Win32Mouse.cpp
 )
 
+# Add macOS-specific device implementations
+if(APPLE)
+    list(APPEND GAMEENGINEDEVICE_SRC
+        Include/MacOSDevice/Common/MacOSGameEngine.h
+        Include/MacOSDevice/Audio/OpenALAudioManager.h
+        Include/MacOSDevice/GameClient/MacOSKeyboard.h
+        Include/MacOSDevice/GameClient/MacOSMouse.h
+        Source/MacOSDevice/Common/MacOSGameEngine.cpp
+        Source/MacOSDevice/Audio/OpenALAudioManager.cpp
+        Source/MacOSDevice/GameClient/MacOSKeyboard.cpp
+        Source/MacOSDevice/GameClient/MacOSMouse.cpp
+    )
+endif()
+
 add_library(z_gameenginedevice STATIC)
 
 target_sources(z_gameenginedevice PRIVATE ${GAMEENGINEDEVICE_SRC})
@@ -202,13 +216,22 @@ target_include_directories(z_gameenginedevice PUBLIC
     Include
 )
 
-target_precompile_headers(z_gameenginedevice PRIVATE
-    [["Common/STLTypedefs.h"]]
-    [["Common/SubsystemInterface.h"]]
-    [["INI.h"]]
-    [["WWCommon.h"]]
-    <windows.h>
-)
+if(WIN32)
+    target_precompile_headers(z_gameenginedevice PRIVATE
+        [["Common/STLTypedefs.h"]]
+        [["Common/SubsystemInterface.h"]]
+        [["INI.h"]]
+        [["WWCommon.h"]]
+        <windows.h>
+    )
+else()
+    target_precompile_headers(z_gameenginedevice PRIVATE
+        [["Common/STLTypedefs.h"]]
+        [["Common/SubsystemInterface.h"]]
+        [["INI.h"]]
+        [["WWCommon.h"]]
+    )
+endif()
 
 target_link_libraries(z_gameenginedevice PRIVATE
     corei_gameenginedevice_private
@@ -220,3 +243,16 @@ target_link_libraries(z_gameenginedevice PUBLIC
     corei_gameenginedevice_public
     z_gameengine
 )
+
+# Add platform-specific libraries for macOS
+if(APPLE)
+    find_package(SDL2 REQUIRED)
+    target_link_libraries(z_gameenginedevice PRIVATE
+        ${SDL2_LIBRARIES}
+        ${MACOS_FRAMEWORKS}
+    )
+    target_include_directories(z_gameenginedevice PRIVATE
+        ${SDL2_INCLUDE_DIRS}
+    )
+    target_compile_definitions(z_gameenginedevice PRIVATE PLATFORM_MACOS)
+endif()

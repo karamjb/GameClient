@@ -61,6 +61,9 @@
 #include "GameClient/IMEManager.h"
 #include "Win32Device/GameClient/Win32Mouse.h"
 #include "Win32Device/Common/Win32GameEngine.h"
+#ifdef PLATFORM_MACOS
+#include "MacOSDevice/Common/MacOSGameEngine.h"
+#endif
 #include "Common/version.h"
 #include "BuildVersion.h"
 #include "GeneratedVersion.h"
@@ -1014,13 +1017,18 @@ Int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 }
 
 // CreateGameEngine ===========================================================
-/** Create the Win32 game engine we're going to use */
+/** Create the platform-specific game engine */
+// TheSuperHackers @feature 2025 macOS port - Support macOS game engine
 //=============================================================================
 GameEngine* CreateGameEngine(void)
 {
+#ifdef PLATFORM_MACOS
+	MacOSGameEngine* engine;
+	engine = NEW MacOSGameEngine;
+#else
 	Win32GameEngine* engine;
-
 	engine = NEW Win32GameEngine;
+#endif
 	//game engine may not have existed when app got focus so make sure it
 	//knows about current focus state.
 	engine->setIsActive(isWinMainActive);

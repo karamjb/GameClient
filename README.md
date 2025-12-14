@@ -37,7 +37,7 @@ Here's an overview of our current focus and future plans
 - **Modernizing the Codebase**: Transitioning to modern C++ standards and refactoring old code.
 - **Critical Bug Fixes**: Fixing game-breaking issues (e.g., fullscreen crash).
 - **Minor Bug Fixes**: Addressing minor bugs (e.g., UI issues, graphical glitches).
-- **Cross-Platform Support**: Adding support for more platforms (e.g., Linux, macOS).
+- **Cross-Platform Support**: Adding support for more platforms (e.g., Linux, macOS). ✨ **[macOS port in progress!](MACOS_PORT.md)**
 - **Engine Improvements**: Enhancing the game engine to improve performance and stability.
 - **Client-Side Features**: Enhancing the game's client with features such as an improved replay viewer and UI updates.
 - **Multiplayer Improvements**: Implementing a new game server and an upgraded matchmaking lobby.

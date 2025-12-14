@@ -43,6 +43,68 @@ if((WIN32 OR "${CMAKE_SYSTEM}" MATCHES "Windows") AND ${CMAKE_SIZEOF_VOID_P} EQU
     include(cmake/miles.cmake)
     include(cmake/bink.cmake)
     include(cmake/dx8.cmake)
+else()
+    # For non-Windows platforms (Linux, macOS), create stub targets for Windows-specific libraries
+    add_library(milesstub INTERFACE)
+    add_library(binkstub INTERFACE)
+    add_library(d3d8lib INTERFACE)
+    
+    # Add cross-platform alternatives for macOS and Linux
+    if(APPLE)
+        # macOS specific setup
+        find_package(SDL2 REQUIRED)
+        find_package(OpenAL REQUIRED)
+        
+        # Link Cocoa framework for macOS windowing
+        find_library(COCOA_LIBRARY Cocoa REQUIRED)
+        find_library(IOKIT_LIBRARY IOKit REQUIRED)
+        find_library(COREVIDEO_LIBRARY CoreVideo REQUIRED)
+        find_library(COREAUDIO_LIBRARY CoreAudio REQUIRED)
+        find_library(AUDIOUNIT_LIBRARY AudioUnit REQUIRED)
+        find_library(FORCEFEEDBACK_LIBRARY ForceFeedback REQUIRED)
+        find_library(CARBON_LIBRARY Carbon REQUIRED)
+        find_library(METAL_LIBRARY Metal REQUIRED)
+        find_library(QUARTZCORE_LIBRARY QuartzCore REQUIRED)
+        
+        set(MACOS_FRAMEWORKS
+            ${COCOA_LIBRARY}
+            ${IOKIT_LIBRARY}
+            ${COREVIDEO_LIBRARY}
+            ${COREAUDIO_LIBRARY}
+            ${AUDIOUNIT_LIBRARY}
+            ${FORCEFEEDBACK_LIBRARY}
+            ${CARBON_LIBRARY}
+            ${METAL_LIBRARY}
+            ${QUARTZCORE_LIBRARY}
+        )
+        
+        target_link_libraries(milesstub INTERFACE ${OPENAL_LIBRARY} ${MACOS_FRAMEWORKS})
+        target_link_libraries(binkstub INTERFACE ${SDL2_LIBRARIES})
+        target_link_libraries(d3d8lib INTERFACE ${SDL2_LIBRARIES} ${MACOS_FRAMEWORKS})
+        
+        target_include_directories(milesstub INTERFACE ${OPENAL_INCLUDE_DIR})
+        target_include_directories(binkstub INTERFACE ${SDL2_INCLUDE_DIRS})
+        target_include_directories(d3d8lib INTERFACE ${SDL2_INCLUDE_DIRS})
+        
+        # Define macOS platform macro
+        add_compile_definitions(PLATFORM_MACOS)
+    elseif(UNIX)
+        # Linux specific setup
+        find_package(SDL2 REQUIRED)
+        find_package(OpenAL REQUIRED)
+        find_package(OpenGL REQUIRED)
+        
+        target_link_libraries(milesstub INTERFACE ${OPENAL_LIBRARY})
+        target_link_libraries(binkstub INTERFACE ${SDL2_LIBRARIES})
+        target_link_libraries(d3d8lib INTERFACE ${SDL2_LIBRARIES} ${OPENGL_LIBRARIES})
+        
+        target_include_directories(milesstub INTERFACE ${OPENAL_INCLUDE_DIR})
+        target_include_directories(binkstub INTERFACE ${SDL2_INCLUDE_DIRS})
+        target_include_directories(d3d8lib INTERFACE ${SDL2_INCLUDE_DIRS} ${OPENGL_INCLUDE_DIR})
+        
+        # Define Linux platform macro
+        add_compile_definitions(PLATFORM_LINUX)
+    endif()
 endif()
 
 # Define a dummy stlport target when not on VC6.
